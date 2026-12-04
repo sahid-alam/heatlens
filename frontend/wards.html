@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ward rankings: HeatLens Bengaluru</title>
+  <meta name="description" content="Bengaluru's 198 wards ranked by summer heat risk, with the reasons and the measures that fit each ward.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Kannada:wght@500&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <div class="stripe" aria-hidden="true"></div>
+  <div class="utility"><div class="wrap">
+    <span>Urban heat risk information for Bengaluru</span>
+    <div class="textsize" role="group" aria-label="Text size">
+      <button type="button" data-text="0" aria-label="Smaller text">A−</button>
+      <button type="button" data-text="1" aria-label="Normal text">A</button>
+      <button type="button" data-text="2" aria-label="Larger text">A+</button>
+    </div>
+  </div></div>
+  <header class="masthead"><div class="wrap">
+    <a class="brand" href="./">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="#ffffb2"/><circle cx="16" cy="16" r="10.5" fill="#fecc5c"/>
+        <circle cx="16" cy="16" r="7" fill="#fd8d3c"/><circle cx="16" cy="16" r="3.5" fill="#bd0026"/>
+        <circle cx="16" cy="16" r="14" fill="none" stroke="#0f2d52" stroke-width="3"/>
+        <path d="M26.5 26.5 37 37" stroke="#0f2d52" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-text"><strong>HeatLens Bengaluru</strong><span lang="kn">ಬೆಂಗಳೂರು ವಾರ್ಡ್ ಶಾಖ ಅಪಾಯ ನಕ್ಷೆ</span></span>
+    </a>
+    <p class="host">BMS Institute of Technology and Management<br>Department of Artificial Intelligence and Machine Learning</p>
+  </div></header>
+  <nav class="mainnav" aria-label="Main"><div class="wrap">
+    <a href="./">Home</a>
+    <a href="wards.html" aria-current="page">Ward rankings</a>
+    <a href="map.html">Heat map</a>
+    <a href="./#method">How it works</a>
+  </div></nav>
+
+  <main id="main">
+    <div class="pagehead"><div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Home</a><span aria-hidden="true">/</span><span aria-current="page">Ward rankings</span></nav>
+      <h1>Ward rankings</h1>
+      <p class="lead">All 198 wards, from highest to lowest heat risk. Open any ward on the map to see why it is hot and what would help.</p>
+    </div></div>
+
+    <section class="section"><div class="wrap">
+      <form class="filters" id="filters" role="search" aria-label="Filter wards">
+        <label>Ward name or number
+          <input type="search" id="find" autocomplete="off" placeholder="For example, Jayanagar or 153">
+        </label>
+        <label>Heat risk
+          <select id="band">
+            <option value="">All levels</option>
+            <option>Very high</option><option>High</option><option>Medium</option><option>Low</option><option>Very low</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>Combine factors</legend>
+          <label title="A ward must be bad on heat, people and housing to rank high"><input type="radio" name="combine" value="multiply"> Multiply</label>
+          <label title="One very bad factor can push a ward up on its own"><input type="radio" name="combine" value="add"> Add</label>
+        </fieldset>
+      </form>
+      <p class="note" id="count" aria-live="polite"></p>
+      <div class="table-wrap">
+        <table class="data" id="ranking">
+          <caption class="sr">Wards ranked by heat risk. Column buttons change the sort order.</caption>
+          <thead><tr>
+            <th scope="col" class="num" aria-sort="ascending"><button type="button" data-sort="rank">Rank</button></th>
+            <th scope="col" aria-sort="none"><button type="button" data-sort="ward_name">Ward</button></th>
+            <th scope="col">Heat risk</th>
+            <th scope="col" class="num" aria-sort="none"><button type="button" data-sort="lst_c">Surface temp.</button></th>
+            <th scope="col" class="num" aria-sort="none"><button type="button" data-sort="population">People (2011)</button></th>
+            <th scope="col">Main concern</th><th scope="col"><span class="sr">Map link</span></th>
+          </tr></thead>
+          <tbody id="rows"><tr><td colspan="7">Loading ward data…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note">Heat risk levels split the wards into five equal groups. Main concern is the ward's most unusual indicator compared with the rest of the city.</p>
+    </div></section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap cols">
+      <section>
+        <h2>About this portal</h2>
+        <p>HeatLens Bengaluru is a student research project of the Department of Artificial Intelligence and Machine Learning, BMS Institute of Technology and Management. It is not an official website of the Government of Karnataka or of BBMP.</p>
+      </section>
+      <section>
+        <h2>Data sources</h2>
+        <ul>
+          <li><a href="https://www.usgs.gov/landsat-missions/landsat-collection-2-level-2-science-products">Landsat Collection 2 Level-2</a>, USGS</li>
+          <li>Sentinel-2 surface reflectance, ESA Copernicus</li>
+          <li><a href="https://data.opencity.in/dataset/bengaluru-census-2011">Census of India 2011 ward tables</a>, via OpenCity</li>
+          <li><a href="https://github.com/datameet/Municipal_Spatial_Data">Ward boundaries</a>, DataMeet, CC BY-SA 2.5 India</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="wards.html">Ward rankings</a></li>
+          <li><a href="map.html">Heat map</a></li>
+          <li><a href="./#method">How it works</a></li>
+        </ul>
+      </section>
+    </div>
+  </footer>
+
+  <script src="common.js"></script>
+  <script src="rankings.js"></script>
+</body>
+</html>

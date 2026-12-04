@@ -3,17 +3,153 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HeatLens Bengaluru</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <title>HeatLens Bengaluru: ward heat risk</title>
+  <meta name="description" content="Bengaluru's 198 wards ranked by summer heat risk, with the reasons and the measures that fit each ward.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Kannada:wght@500&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>HeatLens Bengaluru <span>ward heat risk</span></h1>
-    <p>198 BBMP wards · Landsat 8/9 + Sentinel-2 (Mar–May, 2021–2026) · Census 2011</p>
-  </header>
-  <main id="map" aria-label="Map of Bengaluru wards"></main>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="app.js"></script>
+  <a class="skip" href="#main">Skip to main content</a>
+  <div class="stripe" aria-hidden="true"></div>
+  <div class="utility"><div class="wrap">
+    <span>Urban heat risk information for Bengaluru</span>
+    <div class="textsize" role="group" aria-label="Text size">
+      <button type="button" data-text="0" aria-label="Smaller text">A−</button>
+      <button type="button" data-text="1" aria-label="Normal text">A</button>
+      <button type="button" data-text="2" aria-label="Larger text">A+</button>
+    </div>
+  </div></div>
+  <header class="masthead"><div class="wrap">
+    <a class="brand" href="./">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="#ffffb2"/><circle cx="16" cy="16" r="10.5" fill="#fecc5c"/>
+        <circle cx="16" cy="16" r="7" fill="#fd8d3c"/><circle cx="16" cy="16" r="3.5" fill="#bd0026"/>
+        <circle cx="16" cy="16" r="14" fill="none" stroke="#0f2d52" stroke-width="3"/>
+        <path d="M26.5 26.5 37 37" stroke="#0f2d52" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-text"><strong>HeatLens Bengaluru</strong><span lang="kn">ಬೆಂಗಳೂರು ವಾರ್ಡ್ ಶಾಖ ಅಪಾಯ ನಕ್ಷೆ</span></span>
+    </a>
+    <p class="host">BMS Institute of Technology and Management<br>Department of Artificial Intelligence and Machine Learning</p>
+  </div></header>
+  <nav class="mainnav" aria-label="Main"><div class="wrap">
+    <a href="./" aria-current="page">Home</a>
+    <a href="wards.html">Ward rankings</a>
+    <a href="map.html">Heat map</a>
+    <a href="#method">How it works</a>
+  </div></nav>
+
+  <main id="main">
+    <section class="hero"><div class="wrap hero-grid">
+      <div class="hero-text">
+        <h1>Which Bengaluru wards to cool first, and how</h1>
+        <p class="lead">HeatLens ranks the city's 198 wards by summer heat risk. It combines satellite temperature with census data on people and housing, and explains what makes each ward hot.</p>
+        <div class="cta">
+          <a class="btn" href="wards.html">See the ward rankings</a>
+          <a class="btn alt" href="map.html">Open the heat map</a>
+        </div>
+        <p class="note">Satellite data from March to May, 2021 to 2026. Population and housing from Census 2011.</p>
+      </div>
+      <figure class="mosaic">
+        <svg id="mosaic" role="img" aria-label="Outline of Bengaluru's 198 wards, each shaded by its summer surface temperature"></svg>
+        <figcaption>
+          <strong>Summer surface temperature by ward</strong>
+          <span id="mosaic-note" aria-live="polite">Point at a ward to see its name. Select it to open it on the map.</span>
+          <span id="mosaic-key" class="key"></span>
+        </figcaption>
+      </figure>
+    </div></section>
+
+    <section class="section tint" aria-labelledby="findings-h"><div class="wrap">
+      <h2 id="findings-h">Key findings</h2>
+      <ul class="findings" id="findings"><li>Loading ward data…</li></ul>
+    </div></section>
+
+    <section class="section" aria-labelledby="top-h"><div class="wrap">
+      <div class="section-head">
+        <h2 id="top-h">Wards to act on first</h2>
+        <a href="wards.html">See all 198 wards</a>
+      </div>
+      <p class="note" id="top-note"></p>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr>
+            <th scope="col" class="num">Rank</th><th scope="col">Ward</th><th scope="col">Heat risk</th>
+            <th scope="col" class="num">Surface temp.</th><th scope="col" class="num">People (2011)</th>
+            <th scope="col">Main concern</th><th scope="col"><span class="sr">Map link</span></th>
+          </tr></thead>
+          <tbody id="top"></tbody>
+        </table>
+      </div>
+    </div></section>
+
+    <section class="section tint" aria-labelledby="use-h"><div class="wrap">
+      <h2 id="use-h">How departments can use this</h2>
+      <dl class="uses">
+        <dt>Ward offices</dt>
+        <dd>Open a ward's card to see why it runs hot and which streets and public spaces to shade first.</dd>
+        <dt>Tree-planting and parks teams</dt>
+        <dd>Start where green cover is lowest and built-up surface highest. The rankings show both.</dd>
+        <dt>Public health teams</dt>
+        <dd>Set up cooling centres and drinking-water points in dense, high-risk wards before heat alerts arrive.</dd>
+        <dt>Housing programmes</dt>
+        <dd>Find wards where many homes have metal, asbestos or plastic roofs, which trap heat indoors, for cool-roof work.</dd>
+        <dt>Planners and researchers</dt>
+        <dd>Re-run the method each summer from free satellite data to see whether treated wards are cooling.</dd>
+      </dl>
+    </div></section>
+
+    <section class="section" id="method" aria-labelledby="method-h"><div class="wrap two">
+      <div>
+        <h2 id="method-h">How the ranking is made</h2>
+        <ol class="steps">
+          <li><strong>Measure heat.</strong> Land surface temperature from the Landsat 8 and 9 thermal band, March to May 2021–2026, with cloudy pixels removed, averaged over each ward.</li>
+          <li><strong>Measure the ground.</strong> Green cover (NDVI) and built-up surface (NDBI) from Sentinel-2 imagery of the same summers.</li>
+          <li><strong>Count people and homes.</strong> Population, roof material and house condition for each ward from Census 2011.</li>
+          <li><strong>Combine into risk.</strong> Heat, people exposed and vulnerability, each scored against the other wards, following the IPCC risk framework.</li>
+          <li><strong>Explain each ward.</strong> A model learns ward temperature from the ground data. SHAP then shows how many degrees each factor adds in each ward. The model was tested on parts of the city it had not seen.</li>
+        </ol>
+      </div>
+      <div>
+        <h2>Limits to keep in mind</h2>
+        <ul class="limits">
+          <li>Temperatures are of the ground surface, not the air. Surfaces run hotter than air, but the two rise and fall together across a city.</li>
+          <li>Population and housing come from Census 2011, the latest census with ward figures.</li>
+          <li>Boundaries are the 198 wards used by Census 2011. The city's wards have been redrawn since, so match names with care.</li>
+          <li>Green cover and built-up surface move almost exactly opposite each other in Bengaluru, so the model credits their joint effect to built-up surface.</li>
+        </ul>
+      </div>
+    </div></section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap cols">
+      <section>
+        <h2>About this portal</h2>
+        <p>HeatLens Bengaluru is a student research project of the Department of Artificial Intelligence and Machine Learning, BMS Institute of Technology and Management. It is not an official website of the Government of Karnataka or of BBMP.</p>
+      </section>
+      <section>
+        <h2>Data sources</h2>
+        <ul>
+          <li><a href="https://www.usgs.gov/landsat-missions/landsat-collection-2-level-2-science-products">Landsat Collection 2 Level-2</a>, USGS</li>
+          <li>Sentinel-2 surface reflectance, ESA Copernicus</li>
+          <li><a href="https://data.opencity.in/dataset/bengaluru-census-2011">Census of India 2011 ward tables</a>, via OpenCity</li>
+          <li><a href="https://github.com/datameet/Municipal_Spatial_Data">Ward boundaries</a>, DataMeet, CC BY-SA 2.5 India</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="wards.html">Ward rankings</a></li>
+          <li><a href="map.html">Heat map</a></li>
+          <li><a href="#method">How it works</a></li>
+        </ul>
+      </section>
+    </div>
+  </footer>
+
+  <script src="common.js"></script>
+  <script src="home.js"></script>
 </body>
 </html>
