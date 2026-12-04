@@ -38,6 +38,7 @@ python src/fetch_lst.py --quick             # all 198 wards -> data/processed/ge
 python src/build_wards.py                   # census + housing + satellite -> data/processed/wards.csv
 python src/build_index.py                   # adds hazard, exposure, vulnerability, risk_score
 python src/model.py                         # spatial CV, then lst_pred + SHAP columns
+python src/validate.py                      # agreement with published studies + rank robustness
 uvicorn api:app --app-dir src --reload      # map at http://127.0.0.1:8000
 ```
 
