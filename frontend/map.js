@@ -18,6 +18,7 @@ const INFO = {
   risk: () => combine === "add"
     ? "Heat risk here is the average of three parts, each scored 0–100 against the other wards: heat, people exposed, and fragile homes. One very bad part can push a ward up on its own."
     : "Heat risk follows the IPCC idea: risk = heat × people exposed × fragile homes. Each part is scored 0–100 against the other wards, so a ward must be bad on all three to rank high.",
+  green: "Across Bengaluru, green cover falls almost exactly as built-up area rises, so the model cannot separate their effects. It counts both under built-up surface: more trees here would show up as less heat from built-up surface.",
   shap: "Our AI model learned how built-up area, green cover and crowding change temperature across all 198 wards. SHAP then splits each ward's temperature into how much each factor adds or removes, starting from the city average.",
   ndbi: "Built-up surface (NDBI, from Sentinel-2): how much of the ward is roofs, roads and paving. Hard surfaces soak up sun and give it back as heat.",
   ndvi: "Green cover (NDVI, from Sentinel-2): how much living vegetation the satellite sees, from 0 (none) to 1 (dense). Trees cool by shade and evaporation.",
@@ -28,41 +29,41 @@ const INFO = {
 const info = (key, label) =>
   `<button type="button" class="info" data-info="${key}" aria-label="What is ${esc(label)}?"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.5M8 4.6v.1"/></svg></button>`;
 
-// City average + each driver = the model's estimate (SHAP). Tiny effects are left out.
+// Diverging bars from the city-average line: each driver (SHAP) pushes the ward hotter (right, red)
+// or cooler (left, blue). Their sum is the model's estimate; the dashed line is what the satellite measured.
 function waterfall(w) {
   const total = Object.keys(DRIVERS).reduce((s, k) => s + (w[k] ?? 0), 0);
-  const base = w.lst_pred - total;
-  const steps = [];
-  let at = base;
-  for (const [k, label] of Object.entries(DRIVERS)) {
-    if (w[k] == null || Math.abs(w[k]) < 0.05) continue;
-    steps.push({ label, v: w[k], from: at, to: at + w[k] });
-    at += w[k];
-  }
-  const ends = [base, w.lst_pred, w.lst_c, ...steps.flatMap((s) => [s.from, s.to])];
-  const lo = Math.floor(Math.min(...ends) - 0.5), hi = Math.ceil(Math.max(...ends) + 0.3);
-  const x = (v) => ((v - lo) / (hi - lo)) * 100;
-  const bar = (cls, a, b) => `<span class="${cls}" style="left:${x(Math.min(a, b))}%;width:${Math.abs(x(b) - x(a))}%"></span>`;
-  const row = (label, track, value, cls = "") =>
-    `<dt class="${cls}">${label}</dt><dd class="${cls}">${value}</dd><dd class="track" aria-hidden="true">${track}</dd>`;
+  const base = w.lst_pred - total, measured = w.lst_c - base;
+  const rows = Object.entries(DRIVERS)
+    .filter(([k]) => w[k] != null && Math.abs(w[k]) >= 0.05)
+    .map(([k, label]) => ({ label, v: w[k] }));
+  // Same scale both ways, in half degrees, so left and right bars compare fairly.
+  const span = Math.max(1, Math.ceil(2 * Math.max(Math.abs(total), Math.abs(measured), ...rows.map((r) => Math.abs(r.v)))) / 2);
+  const at = (v) => 50 + (v / span) * 50;
+  const bar = (v, cls) => `<span class="dbar ${cls} ${v < 0 ? "neg" : ""}" style="left:${Math.min(50, at(v))}%;width:${Math.abs(at(v) - 50)}%"></span>`;
+  const deg = (v) => `${signed(v)} °C`;
+  const row = (label, v, cls, tip, i) => `<li data-tip="${esc(tip)}" style="--i:${i}"><span class="dlabel">${label}</span>
+      <span class="dtrack" aria-hidden="true">${bar(v, cls)}</span><span class="dval">${deg(v)}</span></li>`;
 
-  // The one sentence a reader needs: the biggest push, up or down.
-  const big = [...steps].sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0];
+  const big = [...rows].sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0];
   const lead = big
-    ? `An average ward is <strong>${base.toFixed(1)} °C</strong>. Here, <strong class="${big.v > 0 ? "hot" : "cool"}">${big.label.toLowerCase()} ${big.v > 0 ? "adds" : "takes off"} ${Math.abs(big.v).toFixed(1)} °C</strong>${steps.length > 1 ? ", the biggest single effect" : ""}.`
+    ? `An average ward is <strong>${base.toFixed(1)} °C</strong>. Here, <strong class="${big.v > 0 ? "hot" : "cool"}">${big.label.toLowerCase()} ${big.v > 0 ? "adds" : "takes off"} ${Math.abs(big.v).toFixed(1)} °C</strong>${rows.length > 1 ? ", the biggest single effect" : ""}.`
     : `This ward sits close to the city average of <strong>${base.toFixed(1)} °C</strong>; no factor moves it much.`;
-  const greenHidden = !steps.some((s) => s.label === "Green cover");
+  const greenHidden = !rows.some((r) => r.label === "Green cover");
   return `<p class="lead2">${lead}</p>
-    <dl class="fall">
-      ${row("City average", bar("base", lo, base), `${base.toFixed(1)} °C`)}
-      ${steps.map((s) => row(s.label, bar(s.v > 0 ? "up" : "down", s.from, s.to), `${signed(s.v)} °C`)).join("")}
-      ${row("Model's estimate", bar("total", lo, w.lst_pred) + `<span class="measured" style="left:${x(w.lst_c)}%"></span>`,
-        `${w.lst_pred.toFixed(1)} °C`, "sum")}
-    </dl>
-    <p class="axis" aria-hidden="true"><span>${lo} °C</span><span>${hi} °C</span></p>
-    <p class="note">Red adds heat, blue takes it off. The dashed line is what the satellite measured,
-      ${fmt("lst_c", w.lst_c)} °C; the model's estimate is ${Math.abs(w.lst_pred - w.lst_c).toFixed(1)} °C away.
-      ${greenHidden ? "Green cover has no bar of its own: across Bengaluru it falls as built-up rises, so the model counts both under built-up surface." : ""}</p>`;
+    <div class="dhead" aria-hidden="true"><span>${deg(-span)}<br>cooler</span><span>City average<br><strong>${base.toFixed(1)} °C</strong></span><span>${deg(span)}<br>hotter</span></div>
+    <ul class="diverge">
+      ${rows.map((r, i) => row(r.label, r.v, r.v > 0 ? "up" : "down",
+        `${r.label} ${r.v > 0 ? "adds" : "takes off"} ${Math.abs(r.v).toFixed(2)} °C compared with an average ward.`, i)).join("")}
+      ${greenHidden ? `<li class="dnote"><span class="dlabel">Green cover ${info("green", "why green cover has no bar")}</span><span class="dval">in built-up</span></li>` : ""}
+      <li class="dsum" style="--i:${rows.length + 1}" data-tip="${esc(`The model's estimate: ${base.toFixed(1)} ${signed(total)} = ${w.lst_pred.toFixed(1)} °C. The satellite measured ${fmt("lst_c", w.lst_c)} °C (dashed line).`)}">
+        <span class="dlabel">All together</span>
+        <span class="dtrack" aria-hidden="true">${bar(total, "total")}<i class="measured" style="left:${at(measured)}%"></i></span>
+        <span class="dval">${deg(total)}</span></li>
+    </ul>
+    <p class="dresult"><strong>${base.toFixed(1)} ${signed(total)} = ${w.lst_pred.toFixed(1)} °C</strong>, the model's estimate.
+      <span class="mkey" aria-hidden="true"></span> The satellite measured <strong>${fmt("lst_c", w.lst_c)} °C</strong>,
+      ${Math.abs(w.lst_pred - w.lst_c).toFixed(1)} °C away.</p>`;
 }
 
 // Where the ward sits among all wards, for one indicator. pos = share of wards it is worse than.
@@ -74,7 +75,7 @@ function compare(w) {
     { key: "pct_heat_roof", label: "Heat-trapping roofs", value: pct(w.pct_heat_roof), pos: above("pct_heat_roof", w.pct_heat_roof), worse: "More of them than", better: "Fewer of them than" },
     { key: "pct_dilapidated", label: "Dilapidated homes", value: `${(w.pct_dilapidated * 100).toFixed(1)}%`, pos: above("pct_dilapidated", w.pct_dilapidated), worse: "More of them than", better: "Fewer of them than" },
   ];
-  return `<ul class="compare">${rows.map((r) => `<li>
+  return `<ul class="compare">${rows.map((r, i) => `<li style="--i:${i}">
       <span class="clabel">${r.label}${info(r.key, r.label)}</span><strong class="cval">${r.value}</strong>
       <span class="strip" aria-hidden="true"><i class="mid"></i><i class="dot" style="left:${Math.max(2, Math.min(98, r.pos))}%"></i></span>
       <span class="cverdict">${r.pos >= 50 ? `${r.worse} ${r.pos}%` : `${r.better} ${100 - r.pos}%`} of wards</span></li>`).join("")}</ul>
@@ -116,10 +117,10 @@ function renderWard(w) {
       <div class="rulerlabels" aria-hidden="true"><span>${tMin.toFixed(1)} °C<br>coolest</span><span style="left:${at(city.lst)}">${city.lst.toFixed(1)} °C<br>average</span><span>${tMax.toFixed(1)} °C<br>hottest</span></div>
       <p>${hotter >= 50 ? `Hotter than <strong>${hotter}%</strong>` : `Cooler than <strong>${100 - hotter}%</strong>`} of Bengaluru's ${wards.length} wards.</p>
       <h3>Why the risk is ${(BANDS[ci] ?? "").toLowerCase()} ${info("risk", "the heat risk score")}</h3>
-      <ul class="parts">${parts.map(([label, v]) => `<li><span>${label}</span>
+      <ul class="parts">${parts.map(([label, v], i) => `<li style="--i:${i}"><span>${label}</span>
         <span class="pbar" aria-hidden="true"><i style="width:${Math.round(v * 100)}%"></i></span><strong>${Math.round(v * 100)}</strong></li>`).join("")}</ul>
       <p class="note">Scores out of 100 against the other wards. Rank uses the “${combine}” method.</p>`)}
-    ${panelFor("why", `<h3 class="first">Where the extra heat comes from ${info("shap", "how the heat is split")}</h3>${waterfall(w)}`)}
+    ${panelFor("why", `<h3 class="first">${w.lst_pred >= city.lst ? "Where the extra heat comes from" : "Why it is cooler than average"} ${info("shap", "how the heat is split")}</h3>${waterfall(w)}`)}
     ${panelFor("help", `<ul class="actions">${actions(w).map((a) => `<li><strong>${a.title}</strong><span>${a.detail}</span></li>`).join("")}</ul>`)}
     ${panelFor("figures", `<h3 class="first">Compared with the other wards</h3>${compare(w)}<h3>Ward figures</h3><dl class="facts2">${facts}</dl>`)}`;
 }
@@ -149,7 +150,7 @@ const tipBox = Object.assign(document.createElement("div"), { className: "infoti
 document.body.appendChild(tipBox);
 let tipFor = null;
 function showTip(btn) {
-  const text = INFO[btn.dataset.info];
+  const text = btn.dataset.tip ?? INFO[btn.dataset.info];
   tipBox.textContent = typeof text === "function" ? text() : text;
   tipBox.hidden = false;
   tipFor = btn;
@@ -163,8 +164,11 @@ function hideTip() {
   tipFor?.removeAttribute("aria-describedby");
   tipBox.hidden = true; tipFor = null;
 }
-document.addEventListener("pointerover", (e) => { const b = e.target.closest?.(".info"); if (b) showTip(b); });
-document.addEventListener("pointerout", (e) => { if (e.target.closest?.(".info") && e.pointerType === "mouse") hideTip(); });
+document.addEventListener("pointerover", (e) => { const b = e.target.closest?.(".info, [data-tip]"); if (b) showTip(b); });
+document.addEventListener("pointerout", (e) => {
+  const b = e.target.closest?.(".info, [data-tip]");
+  if (b && e.pointerType === "mouse" && !b.contains(e.relatedTarget)) hideTip();
+});
 document.addEventListener("focusin", (e) => { const b = e.target.closest?.(".info"); b ? showTip(b) : hideTip(); });
 document.addEventListener("click", (e) => { const b = e.target.closest?.(".info"); if (b) showTip(b); else hideTip(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });

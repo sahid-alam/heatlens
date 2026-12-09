@@ -109,4 +109,47 @@
 .info:hover, .info:focus-visible { color: var(--heat); }
 .infotip { position: fixed; z-index: 2000; max-width: 17rem; padding: 0.6rem 0.75rem; border-radius: 10px; background: var(--night); color: var(--on-night); font: 0.8125rem/1.45 var(--sans); text-transform: none; letter-spacing: 0; box-shadow: 0 10px 30px #0005; pointer-events: none; }
 .infotip[hidden] { display: none; }
-#panel .axis { display: flex; justify-content: space-between; margin: -0.4rem 0 0.6rem; font-size: 0.75rem; color: var(--muted); }
+
+/* "Why it's hot": diverging bars from the city-average line. Red #bd0026 / blue #2166ac pass the CVD checks on paper. */
+.dhead, .diverge li { display: grid; grid-template-columns: 1fr 3.6rem; column-gap: 0.6rem; }
+.dhead { position: relative; height: 2.3rem; margin: 0.9rem 0 0.2rem; font-size: 0.75rem; line-height: 1.2; color: var(--muted); }
+.dhead span { position: absolute; top: 0; }
+.dhead span:nth-child(1) { left: 0; }
+.dhead span:nth-child(2) { left: calc((100% - 4.2rem) / 2); transform: translateX(-50%); text-align: center; color: var(--ink); }
+.dhead span:nth-child(3) { right: 4.2rem; text-align: right; }
+.diverge { list-style: none; margin: 0; padding: 0; }
+.diverge li { grid-template-areas: "label label" "track val"; align-items: center; padding: 0.35rem 0; cursor: default; }
+.diverge li:hover .dlabel { color: var(--heat); }
+.dlabel { grid-area: label; display: flex; align-items: center; font-size: 0.875rem; }
+.dtrack { grid-area: track; position: relative; height: 0.75rem; }
+.dtrack::before { content: ""; position: absolute; left: 50%; top: -0.45rem; bottom: -0.45rem; width: 1px; background: #8f877c; }
+.dval { grid-area: val; text-align: right; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.dbar { position: absolute; top: 0; bottom: 0; min-width: 2px; border-radius: 0 4px 4px 0; }
+.dbar.neg { border-radius: 4px 0 0 4px; }
+.dbar.up { background: #bd0026; }
+.dbar.down { background: #2166ac; }
+.dbar.total { background: var(--ink); }
+.diverge .dnote .dlabel { color: var(--muted); }
+.diverge .dnote .dval { grid-area: label; justify-self: end; font-size: 0.8125rem; color: var(--muted); }
+.diverge .dsum { margin-top: 0.3rem; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+.dsum .dlabel, .dsum .dval { font-weight: 700; }
+.dtrack .measured { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 0; margin-left: -1px; border-left: 2px dashed var(--ink); }
+#panel .dresult { margin-top: 0.6rem; font-size: 0.875rem; line-height: 1.5; color: var(--muted); }
+.dresult strong { color: var(--ink); }
+.mkey { display: inline-block; width: 0; height: 0.9em; margin: 0 0.15rem -0.1em 0.2rem; border-left: 2px dashed var(--ink); }
+
+/* Motion: bars grow out of their baseline, markers settle in. Replays each time a tab is opened
+   (a hidden tab panel restarts its animations). Off for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .dbar, .pbar i { animation: hl-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 90ms + 120ms); transform-origin: left center; }
+  .dbar.neg { transform-origin: right center; }
+  .dsum .dbar { animation-duration: 0.9s; }
+  .dtrack .measured, .ruler .me, .strip .dot { animation: hl-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 380ms); }
+  .dsum .measured { animation-delay: 1s; }
+  .bigtemp .deg { animation: hl-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .tabpanel:not([hidden]) { animation: hl-fade 0.3s ease-out both; }
+}
+@keyframes hl-grow { from { transform: scaleX(0); } }
+@keyframes hl-pop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes hl-rise { from { opacity: 0; transform: translateY(0.4rem); } }
+@keyframes hl-fade { from { opacity: 0; transform: translateY(4px); } }
