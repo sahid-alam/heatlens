@@ -7,8 +7,9 @@
   <meta name="description" content="Bengaluru's 198 wards ranked by summer heat risk, with the reasons and the measures that fit each ward.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Kannada:wght@500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Kannada:wght@500&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script src="motion.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -34,6 +35,7 @@
     <p class="host">BMS Institute of Technology and Management<br>Department of Artificial Intelligence and Machine Learning</p>
   </div></header>
   <nav class="mainnav" aria-label="Main"><div class="wrap">
+    <a class="nav-brand" href="./" aria-hidden="true" tabindex="-1">HeatLens Bengaluru</a>
     <a href="./" aria-current="page">Home</a>
     <a href="wards.html">Ward rankings</a>
     <a href="map.html">Heat map</a>
@@ -43,7 +45,8 @@
   <main id="main">
     <section class="hero"><div class="wrap hero-grid">
       <div class="hero-text">
-        <h1>Which Bengaluru wards to cool first, and how</h1>
+        <p class="eyebrow">Summer heat risk · 198 wards</p>
+        <h1 data-blur>Which Bengaluru wards to <em>cool first</em>, and how</h1>
         <p class="lead">HeatLens ranks the city's 198 wards by summer heat risk. It combines satellite temperature with census data on people and housing, and explains what makes each ward hot.</p>
         <div class="cta">
           <a class="btn" href="wards.html">See the ward rankings</a>
@@ -59,19 +62,27 @@
           <span id="mosaic-key" class="key"></span>
         </figcaption>
       </figure>
-    </div></section>
+    </div>
+    <div class="wrap"><div class="strip">
+      <div><b class="cu">198</b><span>wards ranked, from the highest heat risk to the lowest</span></div>
+      <div><b class="cu">6</b><span>summers of satellite readings, March to May 2021–2026</span></div>
+      <div><b>2011</b><span>census year behind the population and housing figures</span></div>
+    </div></div>
+    </section>
 
-    <section class="section tint" aria-labelledby="findings-h"><div class="wrap">
-      <h2 id="findings-h">Key findings</h2>
+    <section class="section" aria-labelledby="findings-h"><div class="wrap">
+      <p class="eyebrow">01 · The picture</p>
+      <h2 id="findings-h" data-blur>Key findings</h2>
       <ul class="findings" id="findings"><li>Loading ward data…</li></ul>
     </div></section>
 
     <section class="section" aria-labelledby="top-h"><div class="wrap">
+      <p class="eyebrow">02 · Where to start</p>
       <div class="section-head">
-        <h2 id="top-h">Wards to act on first</h2>
-        <a href="wards.html">See all 198 wards</a>
+        <h2 id="top-h" data-blur>Wards to act on <em>first</em></h2>
+        <a class="btn alt" href="wards.html">See all 198 wards</a>
       </div>
-      <p class="note" id="top-note"></p>
+      <p class="note" id="top-note" data-reveal></p>
       <div class="table-wrap">
         <table class="data">
           <thead><tr>
@@ -84,9 +95,10 @@
       </div>
     </div></section>
 
-    <section class="section tint" aria-labelledby="use-h"><div class="wrap">
-      <h2 id="use-h">How departments can use this</h2>
-      <dl class="uses">
+    <section class="section dark" aria-labelledby="use-h"><div class="wrap">
+      <p class="eyebrow">03 · Putting it to use</p>
+      <h2 id="use-h" data-blur>How departments can use this</h2>
+      <dl class="uses" data-reveal>
         <dt>Ward offices</dt>
         <dd>Open a ward's card to see why it runs hot and which streets and public spaces to shade first.</dd>
         <dt>Tree-planting and parks teams</dt>
@@ -102,22 +114,23 @@
 
     <section class="section" id="method" aria-labelledby="method-h"><div class="wrap two">
       <div>
-        <h2 id="method-h">How the ranking is made</h2>
+        <p class="eyebrow">04 · Method</p>
+        <h2 id="method-h" data-blur>How the ranking is made</h2>
         <ol class="steps">
-          <li><strong>Measure heat.</strong> Land surface temperature from the Landsat 8 and 9 thermal band, March to May 2021–2026, with cloudy pixels removed, averaged over each ward.</li>
-          <li><strong>Measure the ground.</strong> Green cover (NDVI) and built-up surface (NDBI) from Sentinel-2 imagery of the same summers.</li>
-          <li><strong>Count people and homes.</strong> Population, roof material and house condition for each ward from Census 2011.</li>
-          <li><strong>Combine into risk.</strong> Heat, people exposed and vulnerability, each scored against the other wards, following the IPCC risk framework.</li>
-          <li><strong>Explain each ward.</strong> A model learns ward temperature from the ground data. SHAP then shows how many degrees each factor adds in each ward. The model was tested on parts of the city it had not seen.</li>
+          <li data-reveal><strong>Measure heat.</strong> Land surface temperature from the Landsat 8 and 9 thermal band, March to May 2021–2026, with cloudy pixels removed, averaged over each ward.</li>
+          <li data-reveal><strong>Measure the ground.</strong> Green cover (NDVI) and built-up surface (NDBI) from Sentinel-2 imagery of the same summers.</li>
+          <li data-reveal><strong>Count people and homes.</strong> Population, roof material and house condition for each ward from Census 2011.</li>
+          <li data-reveal><strong>Combine into risk.</strong> Heat, people exposed and vulnerability, each scored against the other wards, following the IPCC risk framework.</li>
+          <li data-reveal><strong>Explain each ward.</strong> A model learns ward temperature from the ground data. SHAP then shows how many degrees each factor adds in each ward. The model was tested on parts of the city it had not seen.</li>
         </ol>
       </div>
-      <div>
-        <h2>Limits to keep in mind</h2>
+      <div class="limits-card">
+        <h2 data-blur>Limits to keep in mind</h2>
         <ul class="limits">
-          <li>Temperatures are of the ground surface, not the air. Surfaces run hotter than air, but the two rise and fall together across a city.</li>
-          <li>Population and housing come from Census 2011, the latest census with ward figures.</li>
-          <li>Boundaries are the 198 wards used by Census 2011. The city's wards have been redrawn since, so match names with care.</li>
-          <li>Green cover and built-up surface move almost exactly opposite each other in Bengaluru, so the model credits their joint effect to built-up surface.</li>
+          <li data-reveal>Temperatures are of the ground surface, not the air. Surfaces run hotter than air, but the two rise and fall together across a city.</li>
+          <li data-reveal>Population and housing come from Census 2011, the latest census with ward figures.</li>
+          <li data-reveal>Boundaries are the 198 wards used by Census 2011. The city's wards have been redrawn since, so match names with care.</li>
+          <li data-reveal>Green cover and built-up surface move almost exactly opposite each other in Bengaluru, so the model credits their joint effect to built-up surface.</li>
         </ul>
       </div>
     </div></section>

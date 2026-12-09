@@ -4,6 +4,8 @@ let sortKey = "rank", sortDir = 1;
 const rows = document.getElementById("rows");
 const find = document.getElementById("find");
 const band = document.getElementById("band");
+// Themed dropdown; the plain <select> underneath keeps its value, so the filter code below is unchanged.
+if (typeof TomSelect !== "undefined") new TomSelect(band, { controlInput: null, allowEmptyOption: true, maxOptions: null });
 
 const value = (w, key) => (key === "rank" ? rankOf(w) : w[key]);
 
@@ -16,8 +18,12 @@ function render() {
       const x = value(a, sortKey), y = value(b, sortKey);
       return sortDir * (typeof x === "string" ? x.localeCompare(y) : x - y);
     });
-  rows.innerHTML = shown.length ? shown.map(wardRow).join("")
-    : `<tr><td colspan="7">No ward matches these filters. Clear the search box or choose “All levels”.</td></tr>`;
+  const update = () => {
+    rows.innerHTML = shown.length ? shown.map(wardRow).join("")
+      : `<tr><td colspan="7">No ward matches these filters. Clear the search box or choose “All levels”.</td></tr>`;
+    window.HL?.loaded(rows);
+  };
+  window.HL ? window.HL.flip(rows, update) : update(); // rows glide to their new place when the order changes
   document.getElementById("count").textContent =
     `Showing ${shown.length} of ${wards.length} wards. Ranks use the ${combine} method.`;
   for (const th of document.querySelectorAll("th[aria-sort]")) {
@@ -41,7 +47,10 @@ document.getElementById("filters").addEventListener("input", (e) => {
 });
 document.querySelector(`input[name=combine][value=${combine}]`).checked = true;
 
-loadWards().then(render).catch((err) => {
+window.HL?.skeletonRows(rows, 10);
+loadWards().then(() => { render(); window.HL?.done(); }).catch((err) => {
   console.error(err);
+  window.HL?.loaded(rows);
+  window.HL?.done();
   rows.innerHTML = `<tr><td colspan="7">Ward data did not load. Start the server with <code>uvicorn api:app --app-dir src</code> and reload.</td></tr>`;
 });

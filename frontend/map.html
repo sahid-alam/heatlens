@@ -7,9 +7,12 @@
   <meta name="description" content="Bengaluru's 198 wards ranked by summer heat risk, with the reasons and the measures that fit each ward.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Kannada:wght@500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Kannada:wght@500&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/css/tom-select.min.css" integrity="sha384-v1e1Wtck6optfc9q8Rb+djTD/ei6A4q554D+ShwJ5QNExxiCuRTgJQdzh4rNjX7H" crossorigin="anonymous">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="map3d.css">
 </head>
 <body class="mappage">
   <a class="skip" href="#main">Skip to main content</a>
@@ -42,19 +45,30 @@
   </div></nav>
 
   <main id="main" class="layout">
-    <aside class="side">
-      <form id="search" role="search">
-        <label for="q">Find a ward</label>
-        <input id="q" list="ward-names" placeholder="Name or number, for example 153" autocomplete="off">
-        <datalist id="ward-names"></datalist>
-      </form>
+    <aside class="side" id="side" aria-label="Wards">
+      <div class="sidehead">
+        <form id="search" role="search">
+          <label for="q" class="sr">Find a ward by name or number</label>
+          <select id="q" autocomplete="off"></select>
+        </form>
+        <button type="button" class="iconbtn" id="browse" aria-label="Browse all wards" title="Browse all wards">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.01M3 10h.01M3 15h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+        <button type="button" class="iconbtn" id="fold" aria-expanded="true" aria-controls="panel" aria-label="Hide ward details" title="Hide ward details">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12.5 10 7.5l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+      </div>
       <div id="panel" aria-live="polite"><p class="note">Loading wards…</p></div>
     </aside>
-    <div id="map" role="region" aria-label="Map of Bengaluru wards"></div>
+    <div id="stage" class="stage">
+      <div id="map" role="region" aria-label="Map of Bengaluru wards, flat view"></div>
+      <div id="map3d" role="region" aria-label="Map of Bengaluru wards, 3D view" hidden></div>
+    </div>
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/js/tom-select.complete.min.js" integrity="sha384-6MTvOa3EHHoM7xZpNAMYb7CudHNfwio+DW1LFx1HBz6Udh5eW8hJjh4HKUsg7MoO" crossorigin="anonymous"></script>
   <script src="common.js"></script>
+  <script src="map3d.js"></script>
   <script src="map.js"></script>
 </body>
 </html>

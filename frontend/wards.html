@@ -7,8 +7,10 @@
   <meta name="description" content="Bengaluru's 198 wards ranked by summer heat risk, with the reasons and the measures that fit each ward.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Kannada:wght@500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Kannada:wght@500&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/css/tom-select.min.css" integrity="sha384-v1e1Wtck6optfc9q8Rb+djTD/ei6A4q554D+ShwJ5QNExxiCuRTgJQdzh4rNjX7H" crossorigin="anonymous">
   <link rel="stylesheet" href="style.css">
+  <script src="motion.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -34,6 +36,7 @@
     <p class="host">BMS Institute of Technology and Management<br>Department of Artificial Intelligence and Machine Learning</p>
   </div></header>
   <nav class="mainnav" aria-label="Main"><div class="wrap">
+    <a class="nav-brand" href="./" aria-hidden="true" tabindex="-1">HeatLens Bengaluru</a>
     <a href="./">Home</a>
     <a href="wards.html" aria-current="page">Ward rankings</a>
     <a href="map.html">Heat map</a>
@@ -43,7 +46,7 @@
   <main id="main">
     <div class="pagehead"><div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Home</a><span aria-hidden="true">/</span><span aria-current="page">Ward rankings</span></nav>
-      <h1>Ward rankings</h1>
+      <h1 data-blur>Ward <em>rankings</em></h1>
       <p class="lead">All 198 wards, from highest to lowest heat risk. Open any ward on the map to see why it is hot and what would help.</p>
     </div></div>
 
@@ -109,6 +112,7 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/js/tom-select.complete.min.js" integrity="sha384-6MTvOa3EHHoM7xZpNAMYb7CudHNfwio+DW1LFx1HBz6Udh5eW8hJjh4HKUsg7MoO" crossorigin="anonymous"></script>
   <script src="common.js"></script>
   <script src="rankings.js"></script>
 </body>
